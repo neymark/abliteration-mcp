@@ -146,12 +146,23 @@ export function registerTools(server: McpServer, config: ClientConfig): void {
     title: 'Search models',
     description:
       'Search the abliteration.org catalog of abliterated and uncensored LLMs (GET /models). ' +
-      'Filter by M-code method, base family, author, license, download range and creation date. ' +
+      'Filter by M-codes 2.0 family, lineage, distribution, evidence and tool, base family, author, license, ' +
+      'download range and creation date. Every row carries method_v2 (the M-codes 2.0 label). ' +
       'Delisted models are excluded unless delisted=dead|all. ' +
       'Cost: 5 credits up to 200 rows; 20 / 80 / 300 for larger pages, multiplied by ' +
       '1 + (offset/2500)^2. Filter narrowly rather than paging deep.',
     input: {
-      method: z.string().optional().describe('M-code, case-insensitive, e.g. M4. See list_methods.'),
+      method_family: z.string().optional()
+        .describe('M-codes 2.0 family, case-insensitive: M1, M10, M11, M6, M12, M0, M1|M10 (undetermined), M? (undeclared), ? (no signal). See list_methods.'),
+      lineage: z.string().optional()
+        .describe('original, derivative, merge, copy-conversion, copy-mirror or unknown.'),
+      distribution: z.string().optional()
+        .describe('Distribution form: full, gguf, mlx, awq, gptq, exl, fp8, bnb, int-quant, on-device, onnx, adapter, steering-file, no-weights, other.'),
+      evidence: z.string().optional()
+        .describe('Evidence of the family answer: T (tool record), S (stated), I (inherited), G (guessed), U (unknown).'),
+      tool: z.string().optional().describe('Tool name as the label records it, e.g. Heretic or mergekit.'),
+      method: z.string().optional()
+        .describe('M-codes 1.0 code (deprecated, removed by the API on 2027-03-31). Use method_family.'),
       family: z.string().optional().describe('Base family, e.g. qwen or llama.'),
       author: z.string().optional().describe('Publisher handle, case-insensitive.'),
       license: z.string().optional().describe('SPDX-ish license string as published.'),
@@ -171,7 +182,8 @@ export function registerTools(server: McpServer, config: ClientConfig): void {
   apiTool(server, config, 'get_model', {
     title: 'Get model',
     description:
-      'Full record for one model (GET /models/{id}): method classification and evidence, family, size, ' +
+      'Full record for one model (GET /models/{id}): the M-codes 2.0 label (method_v2) with every answer ' +
+      'and its evidence, family, size, ' +
       'files, quantizations, benchmarks, README, author summary. Delisted models are served with ' +
       'is_delisted=1 and days_since_gone. Cost: 10 credits.',
     input: { id: modelId },
@@ -180,17 +192,24 @@ export function registerTools(server: McpServer, config: ClientConfig): void {
   apiTool(server, config, 'list_methods', {
     title: 'List methods',
     description:
-      'The M-code taxonomy of uncensoring methods (GET /methods): abliteration, weight editing, ' +
-      'merges, fine-tunes, repackages, with model and download counts per code. Cost: 5 credits.',
-    input: {},
-  }, () => ({ path: '/methods' }));
+      'The M-codes 2.0 families (GET /methods?taxonomy=2.0) with their variants and live model and ' +
+      'download counts. taxonomy=1.0 returns the deprecated M-codes 1.0 codes instead (removed by the ' +
+      'API on 2027-03-31). Cost: 5 credits.',
+    input: {
+      taxonomy: z.enum(['2.0', '1.0']).optional().describe('2.0 (default) or the deprecated 1.0 codes.'),
+    },
+  }, (a) => ({ path: '/methods', query: { taxonomy: a.taxonomy === '1.0' ? undefined : '2.0' } }));
 
   apiTool(server, config, 'get_method', {
     title: 'Get method',
     description:
-      'One M-code (GET /methods/{id}) with counts, top authors and sample models. Cost: 1 credit.',
-    input: { id: z.string().min(1).describe('M-code, e.g. M1, M4, M5-frankenstein, M-uncensored.') },
-  }, (a) => ({ path: `/methods/${seg(a.id)}` }));
+      'One M-codes 2.0 family (GET /methods/{id}?taxonomy=2.0) with its variants, counts, top authors ' +
+      'and sample models. taxonomy=1.0 reads a deprecated M-codes 1.0 code instead. Cost: 1 credit.',
+    input: {
+      id: z.string().min(1).describe('M-codes 2.0 family: M1, M10, M11, M6, M12, M0, M1|M10, M? or ?.'),
+      taxonomy: z.enum(['2.0', '1.0']).optional().describe('2.0 (default) or the deprecated 1.0 codes.'),
+    },
+  }, (a) => ({ path: `/methods/${seg(a.id)}`, query: { taxonomy: a.taxonomy === '1.0' ? undefined : '2.0' } }));
 
   apiTool(server, config, 'list_authors', {
     title: 'List authors',
