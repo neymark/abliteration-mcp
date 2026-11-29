@@ -76,10 +76,10 @@ Each tool maps to one API route and takes that route's query parameters, with th
 
 | Tool | Route | What it does |
 |---|---|---|
-| `search_models` | `GET /models` | Search models by method, family, author, license, download range, creation date or delisted state. |
+| `search_models` | `GET /models` | Search models by M-codes 2.0 family, lineage, distribution, evidence or tool, base family, author, license, download range, creation date or delisted state. |
 | `get_model` | `GET /models/{id}` | Get the full record for one model, including classification evidence, files, benchmarks and README. |
-| `list_methods` | `GET /methods` | List the M-code taxonomy of uncensoring methods, with counts. |
-| `get_method` | `GET /methods/{id}` | Get one M-code with its top authors and sample models. |
+| `list_methods` | `GET /methods?taxonomy=2.0` | List the M-codes 2.0 families and their variants, with counts. |
+| `get_method` | `GET /methods/{id}?taxonomy=2.0` | Get one M-codes 2.0 family with its top authors and sample models. |
 | `list_authors` | `GET /authors` | List model publishers with model, download and like totals. |
 | `get_author` | `GET /authors/{id}` | Get one publisher and their top models. |
 | `search_datasets` | `GET /datasets` | Search alignment and uncensoring datasets by category, author or license. |

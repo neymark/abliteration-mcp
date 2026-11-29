@@ -93,7 +93,7 @@ export async function main(argv: string[]): Promise<void> {
     { name: 'abliteration', title: 'abliteration.org', version: PACKAGE_VERSION },
     {
       instructions:
-        'Tools for the abliteration.org catalog of abliterated and uncensored LLMs: models, the M-code ' +
+        'Tools for the abliteration.org catalog of abliterated and uncensored LLMs: models, the M-codes 2.0 ' +
         'method taxonomy, authors, datasets, indices, and change streams (delistings, deletions, README ' +
         'drifts, download anomalies) that Hugging Face does not provide. Every call costs credits; each ' +
         'result begins with a "cost · balance" line you can report to the user.',
